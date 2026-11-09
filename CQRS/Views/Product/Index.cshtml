@@ -1,0 +1,122 @@
+@model PagedResult<ProductDto>
+
+@{
+    ViewData["Title"] = "প্রোডাক্ট তালিকা (CQRS Pattern)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="text-primary fw-bold">📦 প্রোডাক্ট ম্যানেজমেন্ট (CQRS + MediatR)</h2>
+        <p class="text-muted mb-0">CQRS প্যাটার্ন, পেজিনেশন ও লাইভ সার্চ সহ রেজর ভিউ</p>
+    </div>
+    <a asp-action="Create" class="btn btn-success">
+        + নতুন প্রোডাক্ট যোগ করুন
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- সার্চ ফিল্টার বার -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="text" name="search" value="@Model.SearchTerm" class="form-control" placeholder="প্রোডাক্টের নাম বা বিবরণ লিখে সার্চ করুন..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">🔍 সার্চ</button>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary">রিসেট</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- প্রোডাক্ট টেবিল -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">আইডি</th>
+                        <th>নাম</th>
+                        <th>বিবরণ</th>
+                        <th style="width: 140px;">মূল্য (USD)</th>
+                        <th style="width: 100px;">স্টক</th>
+                        <th style="width: 180px;">তৈরির তারিখ</th>
+                        <th class="text-end" style="width: 220px;">অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items == null || !Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                কোনো প্রোডাক্ট পাওয়া যায়নি।
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-bold text-secondary">#@item.Id</td>
+                                <td class="fw-semibold text-dark">@item.Name</td>
+                                <td class="text-muted">@item.Description</td>
+                                <td class="text-success fw-bold">$@item.Price.ToString("F2")</td>
+                                <td>
+                                    @if (item.Stock > 20)
+                                    {
+                                        <span class="badge bg-success">@item.Stock in stock</span>
+                                    }
+                                    else if (item.Stock > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark">@item.Stock Low</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Out of stock</span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info me-1">বিস্তারিত</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">এডিট</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">মুছুন</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- পেজিনেশন কন্ট্রোল -->
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber - 1)" asp-route-search="@Model.SearchTerm">পূর্ববর্তী</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">পৃষ্ঠা @Model.PageNumber / @Model.TotalPages (মোট @Model.TotalCount টি পণ্য)</span>
+            </li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber + 1)" asp-route-search="@Model.SearchTerm">পরবর্তী</a>
+            </li>
+        </ul>
+    </nav>
+}

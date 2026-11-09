@@ -1,0 +1,48 @@
+@model ProductDto
+
+@{
+    ViewData["Title"] = "প্রোডাক্টের বিস্তারিত";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-info text-white py-3">
+                <h4 class="mb-0 fw-bold">🔍 প্রোডাক্ট বিস্তারিত (CQRS Query)</h4>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">আইডি:</dt>
+                    <dd class="col-sm-8 fw-bold">#@Model.Id</dd>
+
+                    <dt class="col-sm-4 text-muted">নাম:</dt>
+                    <dd class="col-sm-8 fw-bold text-dark">@Model.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">বিবরণ:</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Description) ? "কোনো বিবরণ নেই" : Model.Description)</dd>
+
+                    <dt class="col-sm-4 text-muted">মূল্য:</dt>
+                    <dd class="col-sm-8 text-success fw-bold fs-5">$@Model.Price.ToString("F2")</dd>
+
+                    <dt class="col-sm-4 text-muted">মজুদ স্টক:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-secondary">@Model.Stock টি</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">যোগ করার সময়:</dt>
+                    <dd class="col-sm-8 text-muted small">@Model.CreatedAt.ToLocalTime().ToString("f")</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-between py-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    &larr; তালিকায় ফিরে যান
+                </a>
+                <div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary me-2">এডিট করুন</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">মুছে ফেলুন</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
